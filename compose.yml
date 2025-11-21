@@ -1,0 +1,26 @@
+services:
+  ergo-server:
+    image: ergo-server:latest
+    container_name: ergo-server
+    stdin_open: true
+    tty: true
+    environment:
+      - HOST=${HOSTNAME:-unknown}
+
+    command: bash -c "export HOST=$HOST &
+      envsubst < /etc/caddy/Caddyfile.template > /etc/caddy/Caddyfile &
+      caddy run --config /etc/caddy/Caddyfile &
+      mosquitto -c /etc/mosquitto/mosquitto.conf"
+
+    volumes:
+      - ./www/apps:/home/www/apps
+      - ./www/templates:/home/www/templates
+      - ./config/caddy:/etc/caddy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "1883:1883"
+      - "9001:9001"
+
+
+
